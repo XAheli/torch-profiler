@@ -1,0 +1,94 @@
+{
+  "lite": {
+    "mode": "lite",
+    "compile_scope": "encoder forward; AOTAutograd backward",
+    "warmup_steps": 8,
+    "ordered_cases": [
+      "retain_until_accumulate",
+      "release_before_accumulate"
+    ],
+    "inspect_cache": true,
+    "torch": "2.16.0a0+gitd08ee14",
+    "torch_commit": "d08ee14d4afa1fddb979cc2b87a911b368e09a37",
+    "cuda": "13.3",
+    "python": "3.12.16 (main, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+    "gpu": "NVIDIA H200",
+    "sm_count": 132,
+    "gradient_bytes": 4194304,
+    "mode_options": {
+      "fallback_by_default": true,
+      "selective_decompose": true,
+      "reorder_for_peak_memory": false,
+      "reorder_for_compute_comm_overlap": false,
+      "triton.reorder_for_reducing_graph_partitions": false,
+      "use_pre_grad_passes": false,
+      "use_joint_graph_passes": false,
+      "use_post_grad_passes": false,
+      "use_dce": false,
+      "allow_buffer_reuse": false
+    },
+    "checks": {
+      "retain_until_accumulate": {
+        "retained_references": 1,
+        "incoming_is_cached_tensor": false,
+        "prehook_tensorimpl_refs": 2,
+        "stored_alias_of_incoming": false,
+        "incoming_alias_of_hook": true
+      },
+      "release_before_accumulate": {
+        "retained_references": 0,
+        "incoming_is_cached_tensor": false,
+        "prehook_tensorimpl_refs": 2,
+        "stored_alias_of_incoming": true,
+        "incoming_alias_of_hook": true
+      }
+    },
+    "dynamo_counters": {
+      "stats": {
+        "calls_captured": 14,
+        "unique_graphs": 1
+      },
+      "aot_autograd": {
+        "total": 1,
+        "autograd_cache_miss": 1,
+        "ok": 1,
+        "autograd_cache_saved": 1
+      },
+      "inductor": {
+        "fxgraph_cache_miss": 2,
+        "extern_calls": 142
+      },
+      "graph_break": {}
+    },
+    "trace": {
+      "retain_until_accumulate": {
+        "accumulate_grad_nodes": 12,
+        "target_sized_copy_matches": [
+          {
+            "bytes": 4194304,
+            "external_id": 756,
+            "correlation": 1068,
+            "worker_tid": 47,
+            "caller_tid": 1
+          }
+        ],
+        "compiled_regions": [
+          "autograd::engine::evaluate_function: CompiledFunctionBackward",
+          "CompiledFunctionBackward",
+          "Torch-Compiled Region: 0/0"
+        ],
+        "cuda_graph_launches": []
+      },
+      "release_before_accumulate": {
+        "accumulate_grad_nodes": 12,
+        "target_sized_copy_matches": [],
+        "compiled_regions": [
+          "autograd::engine::evaluate_function: CompiledFunctionBackward",
+          "CompiledFunctionBackward",
+          "Torch-Compiled Region: 0/0"
+        ],
+        "cuda_graph_launches": []
+      }
+    }
+  }
+}

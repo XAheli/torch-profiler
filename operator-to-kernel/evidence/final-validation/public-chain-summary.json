@@ -1,0 +1,145 @@
+{
+  "target_bytes": 4194304,
+  "pytorch": {
+    "fresh_grad": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "existing_grad": {
+      "add_count": 1,
+      "copy_count": 0,
+      "add_launch": {
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "block": [
+          128,
+          1,
+          1
+        ],
+        "correlation": 1983,
+        "external_id": 955,
+        "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        "worker_tid": 2850091
+      }
+    },
+    "metadata_hook": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "retained_hook": {
+      "add_count": 0,
+      "copy_count": 1,
+      "copy_trace": {
+        "correlation": 4629,
+        "external_id": 1654,
+        "caller_tid": 2850061,
+        "worker_tid": 2850091,
+        "ranges": {
+          "Python backward": [
+            0.0,
+            1395.79
+          ],
+          "aten::copy_": [
+            518.7529296875,
+            15.234
+          ],
+          "cudaMemcpyAsync": [
+            521.8056640625,
+            10.431
+          ],
+          "Device copy": [
+            590.4033203125,
+            3.04
+          ]
+        }
+      }
+    }
+  },
+  "nsight_systems": {
+    "fresh_grad": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "existing_grad": {
+      "add_count": 1,
+      "copy_count": 0,
+      "add_correlation": 4195
+    },
+    "metadata_hook": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "retained_hook": {
+      "add_count": 0,
+      "copy_count": 1,
+      "copy_trace": {
+        "correlation": 6841,
+        "caller_tid": 329292293307734,
+        "worker_tid": 329292293307748,
+        "ranges": {
+          "NVTX backward": [
+            0,
+            1065.804
+          ],
+          "cudaMemcpyAsync": [
+            405.016,
+            8.717
+          ],
+          "Device copy": [
+            529.731,
+            3.04
+          ]
+        }
+      }
+    }
+  },
+  "step_wall": {
+    "fresh_grad": {
+      "n": 4,
+      "median_us": 1470.071,
+      "min_us": 1399.073,
+      "max_us": 1506.564
+    },
+    "existing_grad": {
+      "n": 4,
+      "median_us": 1441.6405,
+      "min_us": 1379.013,
+      "max_us": 1482.491
+    },
+    "metadata_hook": {
+      "n": 4,
+      "median_us": 1483.5819999999999,
+      "min_us": 1408.204,
+      "max_us": 1500.437
+    },
+    "retained_hook": {
+      "n": 4,
+      "median_us": 1461.8315,
+      "min_us": 1350.918,
+      "max_us": 1486.303
+    }
+  },
+  "retained_minus_metadata_paired": {
+    "median_us": -21.750499999999988,
+    "positive_rounds": 0,
+    "n": 4
+  },
+  "nsight_systems_autograd_nvtx": {
+    "systems_correlation": 4195,
+    "worker_tid": 329296605052533,
+    "caller_tid": 329296605052503,
+    "condition": "existing_grad",
+    "worker_parent": "torch::autograd::AccumulateGrad, op_id = 738",
+    "worker_operator": "aten::add_, op_id = 739",
+    "kernel": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<float>, std::array<char *, (unsigned long)3>, (bool)0>(int, T2, T3)",
+    "gridX": 1024,
+    "gridY": 1,
+    "gridZ": 1,
+    "blockX": 128,
+    "blockY": 1,
+    "blockZ": 1
+  }
+}

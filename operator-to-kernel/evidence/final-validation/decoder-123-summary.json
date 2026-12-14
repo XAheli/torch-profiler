@@ -1,0 +1,128 @@
+{
+  "gradient_bytes": 4194304,
+  "checks": {
+    "fresh_grad": {
+      "gradient_tensors_checked": 50,
+      "losses": [
+        2.7243595123291016,
+        2.720686435699463
+      ],
+      "first_microbatch_reuses_hook_storage": null
+    },
+    "metadata_hook": {
+      "gradient_tensors_checked": 50,
+      "losses": [
+        2.7243595123291016,
+        2.720686435699463
+      ],
+      "first_microbatch_reuses_hook_storage": true
+    },
+    "retained_hook": {
+      "gradient_tensors_checked": 50,
+      "losses": [
+        2.7243595123291016,
+        2.720686435699463
+      ],
+      "first_microbatch_reuses_hook_storage": false
+    },
+    "released_hook": {
+      "gradient_tensors_checked": 50,
+      "losses": [
+        2.7243595123291016,
+        2.720686435699463
+      ],
+      "first_microbatch_reuses_hook_storage": true
+    }
+  },
+  "pytorch": {
+    "fresh_grad:microbatch_1": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 0
+    },
+    "fresh_grad:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    },
+    "metadata_hook:microbatch_1": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 0
+    },
+    "metadata_hook:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    },
+    "retained_hook:microbatch_1": {
+      "target_sized_copies": [
+        {
+          "external_id": 16337,
+          "correlation": 41482,
+          "caller_tid": 1,
+          "worker_tid": 44
+        }
+      ],
+      "accumulation_add_launches": 0
+    },
+    "retained_hook:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    },
+    "released_hook:microbatch_1": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 0
+    },
+    "released_hook:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    }
+  },
+  "nsight_systems": {
+    "fresh_grad:microbatch_1": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 0
+    },
+    "fresh_grad:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    },
+    "metadata_hook:microbatch_1": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 0
+    },
+    "metadata_hook:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    },
+    "retained_hook:microbatch_1": {
+      "target_sized_copies": [
+        {
+          "correlation": 54666,
+          "caller_tid": 281476117561412,
+          "worker_tid": 281476117561423
+        }
+      ],
+      "accumulation_add_launches": 0
+    },
+    "retained_hook:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    },
+    "released_hook:microbatch_1": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 0
+    },
+    "released_hook:microbatch_2": {
+      "target_sized_copies": [],
+      "accumulation_add_launches": 50
+    }
+  },
+  "timings": {
+    "rounds": 16,
+    "median_wall_us": {
+      "fresh_grad": 11724.9875,
+      "metadata_hook": 11823.906500000001,
+      "retained_hook": 11747.965499999998,
+      "released_hook": 11670.0605
+    },
+    "retained_minus_released_paired_median_us": 10.189499999999498
+  }
+}
