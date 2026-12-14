@@ -160,37 +160,49 @@ def summarize(path):
     }
 
 
+def check_capture(collector, name):
+    for condition, row in collector.items():
+        expected = (int(condition == "existing_grad"), int(condition == "retained_hook"))
+        observed = (row["add_count"], row["copy_count"])
+        if observed != expected:
+            raise RuntimeError(f"{name} {condition}: expected {expected}, got {observed}")
+    copy = collector["retained_hook"]["copy_trace"]
+    if copy["caller_tid"] == copy["worker_tid"]:
+        raise RuntimeError(f"{name}: expected device copy submission on a worker thread")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
+    parser.add_argument("--torch-only", action="store_true",
+                        help="Verify a PyTorch trace without Nsight or timing artifacts.")
     args = parser.parse_args()
     root = args.run
+    torch_manifest = json.loads((root / "torch-runtime.json").read_text())
+    target_bytes = torch_manifest["conditions"]["retained_hook"]["gradient_bytes"]
+    pytorch = inspect_pytorch(root / "training.json", target_bytes)
+    check_capture(pytorch, "PyTorch")
+    output = {"target_bytes": target_bytes, "pytorch": pytorch}
+    if args.torch_only:
+        print(json.dumps(output, indent=2))
+        return
+
     manifest = json.loads((root / "plain-runtime.json").read_text())
+    expected_runtime = {k: v for k, v in manifest.items() if k != "mode"}
     for mode in ("torch", "nsys", "autograd_nvtx"):
         if mode == "autograd_nvtx" and not (root / "autograd_nvtx-runtime.json").exists():
             continue
         observed = json.loads((root / f"{mode}-runtime.json").read_text())
-        if {k: v for k, v in observed.items() if k != "mode"} != {
-            k: v for k, v in manifest.items() if k != "mode"
-        }:
+        if {k: v for k, v in observed.items() if k != "mode"} != expected_runtime:
             raise RuntimeError(f"{mode} runtime or numerical checks differ from plain mode")
-    target_bytes = manifest["conditions"]["retained_hook"]["gradient_bytes"]
-    pytorch = inspect_pytorch(root / "training.json", target_bytes)
+
     systems = inspect_systems(root / "training.sqlite", target_bytes, pytorch["existing_grad"]["add_launch"])
-    for collector in (pytorch, systems):
-        for name, row in collector.items():
-            expected = (int(name == "existing_grad"), int(name == "retained_hook"))
-            observed = (row["add_count"], row["copy_count"])
-            if observed != expected:
-                raise RuntimeError(f"{name}: expected {expected}, got {observed}")
-        copy = collector["retained_hook"]["copy_trace"]
-        if copy["caller_tid"] == copy["worker_tid"]:
-            raise RuntimeError("Expected device copy submission on a different thread")
+    check_capture(systems, "Nsight Systems")
     step_wall, paired = summarize(root / "step-wall.csv")
-    output = {
-        "target_bytes": target_bytes, "pytorch": pytorch, "nsight_systems": systems,
-        "step_wall": step_wall, "retained_minus_metadata_paired": paired,
-    }
+    output.update({
+        "nsight_systems": systems, "step_wall": step_wall,
+        "retained_minus_metadata_paired": paired,
+    })
     if "accumulation_control" in manifest:
         match = select_launch(root / "autograd-nvtx.sqlite")
         for field in ("grid", "block"):

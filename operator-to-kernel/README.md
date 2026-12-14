@@ -4,6 +4,29 @@ This directory contains the capture and validation scripts for the gradient-accu
 
 The Transformer experiment changes only the gradient-storage condition for `linear1.weight`. It runs an eager encoder block, mean squared error backward, and an SGD update. It compares an unset gradient, a pre-existing zero buffer, a hook that records only a storage address, and a hook that retains the incoming tensor. The manifest checks exact numerical equality of the loss, every parameter gradient, and every post-step parameter across arms. It also records whether the hooked gradient and stored gradient share a data pointer. A separate two-microbatch control verifies that backward accumulates both gradients in the same buffer and that clearing the buffer between microbatches discards the first gradient.
 
+## Reproduce with PyTorch Profiler
+
+The [public-wheel sample](evidence/public-wheel/) was captured on one H200 MIG slice using PyTorch 2.15.0+cu132 and Python 3.12. It independently reproduces the add and the 4 MiB copy. The [full-H200 audit](evidence/h200-encoder-audit/AUDIT.md) uses a different pinned build and remains the source for the comparative timing and Nsight measurements.
+
+On Linux x86-64 with Python 3.12 and a CUDA device visible to the process, use the [official CUDA 13.2 wheel index](https://download.pytorch.org/whl/cu132/torch/):
+
+```bash
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'torch==2.15.0+cu132' --index-url https://download.pytorch.org/whl/cu132
+# If several CUDA devices are visible, select one with CUDA_VISIBLE_DEVICES first.
+python -I training_step.py torch --output evidence/raw/reader-trace
+python analyze_training.py --torch-only evidence/raw/reader-trace
+```
+
+To inspect the sample without a GPU, decompress [training.sample.json.gz](evidence/public-wheel/training.sample.json.gz) and open the JSON in the [Perfetto UI](https://ui.perfetto.dev). Search for `retained_hook` and the linked device-to-device copy. Use `metadata_hook` as the control.
+
+```bash
+gzip -cd evidence/public-wheel/training.sample.json.gz > training.sample.json
+```
+
+The sample leaves all capture events and flow links in place and retains only the trace format fields at the top level. The [Perfetto SQL query](evidence/public-wheel/gradient-copy.sql) reproduces the 4,194,304-byte copy in the `retained_hook` case. Run it from the Perfetto SQL tab or the [Trace Processor CLI](https://perfetto.dev/docs/getting-started/command-line-analysis). The exported file omits the original host name and absolute capture path. See the [runtime and numerical checks](evidence/public-wheel/runtime.json) and [verified trace summary](evidence/public-wheel/trace-summary.json).
+
 ## Repeat on node .184
 
 Use one leased full H200 and the verified CUDA 13.3 image already in the node's Podman study stores. The scripts verify the image ID, PyTorch revision, and selected GPU. Run both commands from the active lease shell on .184 with the experiment scripts available on that host.

@@ -1,0 +1,122 @@
+{
+  "target_bytes": 4194304,
+  "pytorch": {
+    "fresh_grad": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "existing_grad": {
+      "add_count": 1,
+      "copy_count": 0,
+      "add_launch": {
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "block": [
+          128,
+          1,
+          1
+        ],
+        "correlation": 2042
+      }
+    },
+    "metadata_hook": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "retained_hook": {
+      "add_count": 0,
+      "copy_count": 1,
+      "copy_trace": {
+        "correlation": 4756,
+        "external_id": 1654,
+        "caller_tid": 1,
+        "worker_tid": 47,
+        "ranges": {
+          "Python backward": [
+            0.0,
+            1294.201
+          ],
+          "aten::copy_": [
+            472.45703125,
+            16.548
+          ],
+          "cudaMemcpyAsync": [
+            475.953125,
+            11.712
+          ],
+          "Device copy": [
+            488.05078125,
+            2.304
+          ]
+        }
+      }
+    }
+  },
+  "nsight_systems": {
+    "fresh_grad": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "existing_grad": {
+      "add_count": 1,
+      "copy_count": 0,
+      "add_correlation": 2434
+    },
+    "metadata_hook": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "retained_hook": {
+      "add_count": 0,
+      "copy_count": 1,
+      "copy_trace": {
+        "correlation": 5148,
+        "caller_tid": 281476067229761,
+        "worker_tid": 281476067229772,
+        "ranges": {
+          "NVTX backward": [
+            0,
+            1052.761
+          ],
+          "cudaMemcpyAsync": [
+            387.926,
+            9.628
+          ],
+          "Device copy": [
+            398.798,
+            2.368
+          ]
+        }
+      }
+    }
+  },
+  "step_wall": {
+    "fresh_grad": {
+      "n": 24,
+      "median_us": 1368.252,
+      "min_us": 1325.327,
+      "max_us": 1416.612
+    },
+    "existing_grad": {
+      "n": 24,
+      "median_us": 1381.123,
+      "min_us": 1339.112,
+      "max_us": 1436.457
+    },
+    "metadata_hook": {
+      "n": 24,
+      "median_us": 1378.9245,
+      "min_us": 1352.911,
+      "max_us": 1553.908
+    },
+    "retained_hook": {
+      "n": 24,
+      "median_us": 1394.601,
+      "min_us": 1351.701,
+      "max_us": 1641.001
+    }
+  }
+}
