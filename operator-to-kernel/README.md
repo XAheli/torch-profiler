@@ -1,0 +1,32 @@
+# Operator-to-kernel experiments
+
+This directory contains the capture and validation scripts for the gradient-accumulation experiment. The [initial linear-layer probe](gradient_probe.py) is separate from the [Transformer training-step workload](training_step.py).
+
+The Transformer experiment changes only the gradient-storage condition for `linear1.weight`. It runs an eager encoder block, mean squared error backward, and an SGD update. It compares an unset gradient, a pre-existing zero buffer, a hook that records only a storage address, and a hook that retains the incoming tensor. The manifest checks exact numerical equality of the loss, every parameter gradient, and every post-step parameter across arms. It also records whether the hooked gradient and stored gradient share a data pointer. A separate two-microbatch control verifies that backward accumulates both gradients in the same buffer and that clearing the buffer between microbatches discards the first gradient.
+
+## Repeat on node .184
+
+Use one leased full H200 and the verified CUDA 13.3 image already in the node's Podman study stores. The scripts verify the image ID, PyTorch revision, and selected GPU. Run both commands from the active lease shell on .184 with the experiment scripts available on that host.
+
+```bash
+gpu=${CUDA_VISIBLE_DEVICES%%,*}
+run="$HOME/space/torch-profiler/runs/encoder-$(date -u +%Y%m%dT%H%M%SZ)"
+bash run-184.sh "$gpu" "$run" 123
+bash capture-compute-184.sh "$gpu" "$run" "$run-compute"
+```
+
+The runner writes uninstrumented samples, PyTorch JSON, both Nsight Systems reports, SQLite exports, manifests, script hashes, and logs. The second Systems pass enables autograd NVTX annotations without shape recording. The Compute pass uses the same annotated workload. It filters the GPU launch by the worker's `AccumulateGrad` NVTX scope and kernel name, then checks the sole report row against the Systems launch geometry. It also compares the runtime and numerical manifests byte-for-byte.
+
+The plain timing covers gradient preparation, forward, backward, SGD, and final device synchronization. Restoring parameter values and installing or removing hooks happen outside the timed boundary. Four full warmup rounds precede timing. Each consecutive four-round block puts every condition in each position once, using a seeded random base order for that block. Pass a different third argument to repeat with another schedule on the same GPU.
+
+## Validate and render
+
+Copy the run directory to the workstation and run these commands from this directory. Matplotlib is required only for rendering figures.
+
+```bash
+python3 analyze_training.py "$run" > "$run/summary.json"
+python3 plot_evidence.py "$run" "$run/summary.json" "$run/figures"
+python3 verify_compute.py "$run/autograd-nvtx.sqlite" --compute-csv "$run-compute/counters.csv"
+```
+
+Raw captures and machine logs stay in the local ignored `evidence/raw/` directory and the persistent node run directory. Use compact exports and derived figures for review. The capture-specific thread and correlation values in those files are examples and vary between runs.
