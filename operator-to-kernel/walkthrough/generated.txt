@@ -1,0 +1,30 @@
+TorchInductor default, PyTorch 2.15.0+cu132. Original line numbers in generated Python wrapper.
+SHA256 ded293bfe01cae9630386279dd418b8ed01b915a8766376c1b107a888eb36c67
+
+ 262  def triton_poi_fused__unsafe_view_addmm_relu_threshold_backward_3(in_out_ptr0, in_ptr0, out_ptr0, xnumel, XBLOCK : tl.constexpr):
+ 263      xnumel = 1048576
+ 264      xoffset = tl.program_id(0) * XBLOCK
+ 265      xindex = xoffset + tl.arange(0, XBLOCK)[:]
+ 266      xmask = tl.full([XBLOCK], True, tl.int1)[:]
+ 267      x0 = (xindex % 2048)
+ 268      x2 = xindex
+ 269      tmp0 = tl.load(in_ptr0 + (x0), None, eviction_policy='evict_last')
+ 270      tmp1 = tl.load(in_out_ptr0 + (x2), None)
+ 271      tmp2 = tmp0 + tmp1
+ 272      tmp3 = tl.full([1], 0, tl.int32)
+ 273      tmp4 = tl.maximum(tmp3, tmp2, tl.PropagateNan.ALL)
+ 274      tmp5 = tl.full([1], 0.0, tl.float32)
+ 275      tmp6 = tmp4 <= tmp5
+ 276      tl.store(in_out_ptr0 + (x2), tmp4, None)
+ 277      tl.store(out_ptr0 + (x2), tmp6, None)
+ 451              assert_size_stride(primals_8, (2048, 512), (512, 1), 'input')
+ 452              buf15 = empty_strided_cuda((512, 2048), (2048, 1), torch.float32)
+ 453              # Topologically Sorted Source Nodes: [x, linear], Original ATen: [aten.native_layer_norm, aten.view, aten.t, aten.addmm]
+ 454              extern_kernels.mm(reinterpret_tensor(buf14, (512, 512), (512, 1), 0), reinterpret_tensor(primals_8, (512, 2048), (1, 512), 0), out=buf15)
+ 455              assert_size_stride(primals_9, (2048, ), (1, ), 'input')
+ 456              buf16 = reinterpret_tensor(buf15, (4, 128, 2048), (262144, 2048, 1), 0); del buf15  # reuse
+ 457              buf24 = empty_strided_cuda((4, 128, 2048), (262144, 2048, 1), torch.bool)
+ 458              # Topologically Sorted Source Nodes: [linear, relu, le], Original ATen: [aten.addmm, aten._unsafe_view, aten.relu, aten.threshold_backward]
+ 459              raw_stream0 = get_raw_stream(0)
+ 460              triton_poi_fused__unsafe_view_addmm_relu_threshold_backward_3.run(buf16, primals_9, buf24, 1048576, stream=raw_stream0)
+ 461              del primals_9

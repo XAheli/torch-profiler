@@ -1,4 +1,4 @@
-#!/mnt/podman_storage/ahpoddar/conda_envs/pt_nightly/bin/python
+#!/usr/bin/env python3
 """
 FlashAttention-3 vs FlashAttention-2 profiling on NVIDIA H200.
 
@@ -14,7 +14,6 @@ FA-3 exploits three Hopper-specific features:
 Kernel sources:
   - FA-2: PyTorch vendored FlashAttention-2 → flash_fwd_kernel
   - FA-3: Built from https://github.com/Dao-AILab/flash-attention (hopper/ dir)
-          Cloned to: /mnt/podman_storage/ahpoddar/flash-attention-src/
           Built with: cd hopper && python setup.py install
           Import: from flash_attn_interface import flash_attn_func
           Kernel name in traces: device_kernel (CUTLASS 3.x CuTeDSL template)
@@ -26,9 +25,6 @@ Outputs:
 Environment: pt_nightly (Python 3.11, PyTorch 2.14.0.dev)
 """
 import os
-os.environ["PATH"] = "/usr/local/cuda-12.8/bin:" + os.environ.get("PATH", "")
-os.environ["HF_HOME"] = "/mnt/podman_storage/ahpoddar/.cache/huggingface"
-
 import argparse
 import torch
 import torch.nn.functional as F

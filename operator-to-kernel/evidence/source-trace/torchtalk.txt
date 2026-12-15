@@ -4,7 +4,7 @@ Measured-source revision: d08ee14d4afa1fddb979cc2b87a911b368e09a37
 See SOURCE-TRACE.md for pinned links and trace validation.
 
 [TorchTalk Status]
-PyTorch Source: /workspaces/pytorch-devcontainers/pytorch
+PyTorch Source: [local checkout path omitted]
 
 Bindings: 2,781 loaded
   - CUDA kernels: 623

@@ -1,4 +1,4 @@
-#!/mnt/podman_storage/ahpoddar/micromamba_root/envs/py312_sonic/bin/python
+#!/usr/bin/env python3
 """
 SonicMoE vs ScatterMoE — MoE forward pass profiling on NVIDIA H200.
 
@@ -26,9 +26,6 @@ Configuration: 7B-class MoE (d=1536, n=256, E=128, K=8) from SonicMoE paper.
 Environment: py312_sonic (Python 3.12, PyTorch 2.9.1, sonic-moe 0.1.2.post1)
 """
 import os
-os.environ["PATH"] = "/usr/local/cuda-12.8/bin:" + os.environ.get("PATH", "")
-os.environ["HF_HOME"] = "/mnt/podman_storage/ahpoddar/.cache/huggingface"
-
 import argparse
 
 import torch

@@ -1,0 +1,27 @@
+{
+  "units": "ns",
+  "correlation": 4254,
+  "ranges": [
+    [
+      14884732,
+      14898941,
+      "torch::autograd::AccumulateGrad, op_id = 738"
+    ],
+    [
+      14885737,
+      14897411,
+      "aten::add_, op_id = 739"
+    ],
+    [
+      14889925,
+      14896246,
+      "RUNTIME"
+    ],
+    [
+      14898307,
+      14901923,
+      "KERNEL"
+    ]
+  ],
+  "sqlite_sha256": "fa147bcc4bb8ca42c936c83088ba282d498e40570b59da5eed31af9f3e59482e"
+}

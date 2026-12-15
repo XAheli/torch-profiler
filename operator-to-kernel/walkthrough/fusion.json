@@ -1,0 +1,47 @@
+{
+  "trace_sha256": "eb53d0a0563cf578235e8af04dccac18e105abab7cc091918434e3971079d30a",
+  "events": [
+    {
+      "name": "triton_poi_fused__unsafe_view_addmm_relu_threshold_backward_3",
+      "cat": "cpu_op",
+      "ext": 46,
+      "corr": null,
+      "duration_us": 14.331
+    },
+    {
+      "name": "triton_poi_fused__unsafe_view_addmm_relu_threshold_backward_3",
+      "cat": "cpu_op",
+      "ext": 119,
+      "corr": null,
+      "duration_us": 13.012
+    },
+    {
+      "name": "triton_poi_fused__unsafe_view_addmm_relu_threshold_backward_3",
+      "cat": "kernel",
+      "ext": 46,
+      "corr": 264,
+      "duration_us": 4.192
+    },
+    {
+      "name": "cuLaunchKernel",
+      "cat": "cuda_driver",
+      "ext": 46,
+      "corr": 264,
+      "duration_us": 4.257
+    },
+    {
+      "name": "triton_poi_fused__unsafe_view_addmm_relu_threshold_backward_3",
+      "cat": "kernel",
+      "ext": 119,
+      "corr": 1162,
+      "duration_us": 3.872
+    },
+    {
+      "name": "cuLaunchKernel",
+      "cat": "cuda_driver",
+      "ext": 119,
+      "corr": 1162,
+      "duration_us": 4.587
+    }
+  ]
+}
