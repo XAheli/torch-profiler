@@ -14,9 +14,9 @@ This campaign supersedes the initial two-run encoder capture for inference. The 
 
 ## Provenance and artifacts
 
-All three process sets used the same leased full H200 on .184, 132 SMs, driver 580.82.07, the same sealed image, and PyTorch `d08ee14d4afa1fddb979cc2b87a911b368e09a37`. The input and initialization seed remained 123. The timing-order seed changed per run. The pinned image uses Python 3.12.16 and CUDA 13.3. The workload is one eager FP32 Transformer encoder block, input shape `[4, 128, 512]`, an MSE loss and one SGD update. The selected weight has shape `[2048, 512]`.
+All three process sets used the same full H200, 132 SMs, driver 580.82.07, the same sealed image, and PyTorch `d08ee14d4afa1fddb979cc2b87a911b368e09a37`. The input and initialization seed remained 123. The timing-order seed changed per run. The pinned image uses Python 3.12.16 and CUDA 13.3. The workload is one eager FP32 Transformer encoder block, input shape `[4, 128, 512]`, an MSE loss and one SGD update. The selected weight has shape `[2048, 512]`.
 
-| Order seed | Raw directory under `.184:~/space/torch-profiler/runs/` | Samples and trace summaries |
+| Order seed | Original run ID | Samples and trace summaries |
 | --- | --- | --- |
 | 123 | `audit-encoder-20261214T104201Z` | [Samples](seed123-step-wall.csv), [trace summary](seed123-summary.json) |
 | 456 | `audit-encoder-456-20261214T104333Z` | [Samples](seed456-step-wall.csv), [trace summary](seed456-summary.json) |
@@ -24,7 +24,7 @@ All three process sets used the same leased full H200 on .184, 132 SMs, driver 5
 | 123, counter pass | `audit-ncu-20261214T104318Z` | [Matched Compute report fields](compute-report.json) |
 | 789, counter repeat | `audit-ncu-repeat-20261214T104605Z` | [Matched Compute report fields](compute-report-repeat.json) |
 
-Raw captures, all four runtime manifests per process set, lease and device snapshots, captured script versions, and logs are also copied into the ignored local `evidence/raw/` folder. The Nsight Systems and Compute manifests for the annotated counter workload matched byte-for-byte. [Raw artifact hashes](raw-artifacts.sha256)
+The original raw captures, manifests and logs are archived separately. The Nsight Systems and Compute manifests for the annotated counter workload matched byte-for-byte. [Raw artifact hashes](raw-artifacts.sha256)
 
 ## What the evidence establishes
 

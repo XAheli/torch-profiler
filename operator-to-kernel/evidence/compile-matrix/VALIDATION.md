@@ -4,7 +4,7 @@
 
 The same tensor hook retains the incoming gradient for both arms. At the same leaf-node prehook immediately before `AccumulateGrad`, the release arm clears that reference and the retaining arm keeps it. In both arms the hook sees the incoming gradient's storage address, leaves its values alone, and starts with `.grad = None`. The experiment compares loss, all parameter gradients, and all post-SGD parameter values to an eager reference, and checks exact numerical equality between the two interventions within a mode. It also checks storage outcomes before collection and during PyTorch Profiler collection.
 
-The main matrix uses one full H200 on node .184, the sealed CUDA 13.3 image and PyTorch `d08ee14d4afa1fddb979cc2b87a911b368e09a37`. The encoder input, loss, optimizer and seed are the same across modes. Inductor compiles the encoder forward with `fullgraph=True`; AOTAutograd supplies its backward. Loss evaluation, the leaf accumulator and optimizer are outside the compiled region in these captures. Each mode gets its own process and compiler caches, and trace collection follows eight warmup steps and the numerical checks. The experiment records observed graph launches and target copies. It measures no warm-step performance.
+The main matrix uses one full H200, the sealed CUDA 13.3 image and PyTorch `d08ee14d4afa1fddb979cc2b87a911b368e09a37`. The encoder input, loss, optimizer and seed are the same across modes. Inductor compiles the encoder forward with `fullgraph=True`; AOTAutograd supplies its backward. Loss evaluation, the leaf accumulator and optimizer are outside the compiled region in these captures. Each mode gets its own process and compiler caches, and trace collection follows eight warmup steps and the numerical checks. The experiment records observed graph launches and target copies. It measures no warm-step performance.
 
 ## Cache registration check
 
@@ -16,24 +16,28 @@ The source links are [CUDA Graph output cache registration](https://github.com/p
 
 ## Reproduction and provenance
 
-Run the main matrix with one leased full H200. The runner copies its scripts into the raw directory, checks the image and device, records logs and exit status per mode, and separates per-mode Inductor and Triton caches. Inspect the original stdout/stderr when a capture fails or a graph is skipped.
+From `operator-to-kernel/`, select one CUDA device as in the [setup](../../README.md). The full matrix below requires support for the listed modes. The last two runs use private APIs on the pinned revision. The runner copies its scripts into the raw directory, records logs and exit status per mode, and separates per-mode Inductor and Triton caches. Inspect the original stdout/stderr when a capture fails or a graph is skipped.
 
 ```bash
-bash run-compile-184.sh "$gpu" "$run"
+run=evidence/raw/matrix
+diagnostic_run=evidence/raw/diagnostic
+ablation_run=evidence/raw/ablation
+bash run-compile.sh "$run"
 python3 analyze_compile.py "$run" > "$run/summary.json"
+COMPILE_PROBE_MODES=lite bash run-compile.sh evidence/raw/lite
 
 COMPILE_PROBE_MODES="eager default reduce-overhead" \
-  bash run-compile-184.sh "$gpu" "$diagnostic_run" --inspect-cache
+  bash run-compile.sh "$diagnostic_run" --inspect-cache
 python3 analyze_compile.py "$diagnostic_run" --modes eager default reduce-overhead
 
 COMPILE_PROBE_MODES=reduce-overhead \
-  bash run-compile-184.sh "$gpu" "$ablation_run" --inspect-cache --test-cache-registration
+  bash run-compile.sh "$ablation_run" --inspect-cache --test-cache-registration
 python3 analyze_compile.py "$ablation_run" --modes reduce-overhead
 ```
 
-The targeted read-only diagnostics and registry ablation were run in separate processes on the second leased full H200 of node .184. Comparisons within each campaign use a single device. These captures establish storage and event behavior, without pooling device timing or compiler tuning costs. We also repeated the `default` and `reduce-overhead` checks with the public PyTorch 2.15.0+cu132 wheel on a single H200 MIG slice. That is a separate compatibility result.
+The targeted read-only diagnostics and registry ablation were run in separate processes on the second full H200. Comparisons within each campaign use a single device. These captures establish storage and event behavior, without pooling device timing or compiler tuning costs. We also repeated the `default` and `reduce-overhead` checks with the public PyTorch 2.15.0+cu132 wheel on a single H200 MIG slice. That is a separate compatibility result.
 
-The pinned source exposes five named Inductor presets. The original matrix covered four. The follow-up covers `lite` with the same image, input and leased full H200 as the original matrix. `lite` defaults to operator fallbacks and disables several transformation passes. Its trace still shows the compiled forward and AOTAutograd backward regions. `reduce-overhead` adds graph capture to the default mode options. The two max-autotune presets enable the same autotuning and coordinate-descent settings. `max-autotune` adds graph capture. The trace records whether the graph launches actually took place. [Inductor presets on the measured revision](https://github.com/pytorch/pytorch/blob/d08ee14d4afa1fddb979cc2b87a911b368e09a37/torch/_inductor/__init__.py#L350-L410)
+The pinned source exposes five named Inductor presets. The original matrix covered four. The follow-up covers `lite` with the same image, input and full H200 as the original matrix. `lite` defaults to operator fallbacks and disables several transformation passes. Its trace still shows the compiled forward and AOTAutograd backward regions. `reduce-overhead` adds graph capture to the default mode options. The two max-autotune presets enable the same autotuning and coordinate-descent settings. `max-autotune` adds graph capture. The trace records whether the graph launches actually took place. [Inductor presets on the measured revision](https://github.com/pytorch/pytorch/blob/d08ee14d4afa1fddb979cc2b87a911b368e09a37/torch/_inductor/__init__.py#L350-L410)
 
 ## Verified matrix
 
@@ -50,13 +54,13 @@ Both interventions produced the same loss, numerical gradients, and SGD updates 
 
 In the two graph modes, one launch was inside the forward `Torch-Compiled Region` and the other inside `CompiledFunctionBackward`. All modes still exposed 12 leaf `AccumulateGrad` nodes. Keeping or releasing the Python reference changed storage behavior in the non-graph runs. The max-autotune pair produced opposite storage behavior under the two graph settings, and both logged GEMM autotuning. The isolated registration ablation within unchanged `reduce-overhead` replay provides the more direct mechanism check.
 
-| Campaign | Raw directory | Checked summary |
+| Campaign | Original run ID | Checked summary |
 | --- | --- | --- |
-| Main matrix, full H200 | `.184:~/space/torch-profiler/runs/compile-matrix-20261214T110733Z/` | [Five modes](main-matrix.json) |
-| `lite` follow-up, same full H200 | `.184:~/space/torch-profiler/runs/compile-lite-20261214T113414Z/` | [Lite results](lite.json) · [Raw checksums](lite-raw.sha256) |
-| Read-only cache checks, full H200 | `.184:~/space/torch-profiler/runs/compile-cache-diagnostic-20261214T110934Z/` | [Registered TensorImpls](cache-diagnostic.json) |
-| Cache ablation, full H200 | `.184:~/space/torch-profiler/runs/compile-cache-ablation-20261214T111036Z/` | [Ablation and graph contexts](cache-ablation.json) |
-| PyTorch 2.15.0+cu132 public wheel on MIG | local `evidence/raw/compile-public-wheel.lIB8JM/` | [Default and graph-enabled compatibility check](public-wheel.json) |
+| Main matrix, full H200 | `compile-matrix-20261214T110733Z/` | [Five modes](main-matrix.json) |
+| `lite` follow-up, same full H200 | `compile-lite-20261214T113414Z/` | [Lite results](lite.json) · [Raw checksums](lite-raw.sha256) |
+| Read-only cache checks, full H200 | `compile-cache-diagnostic-20261214T110934Z/` | [Registered TensorImpls](cache-diagnostic.json) |
+| Cache ablation, full H200 | `compile-cache-ablation-20261214T111036Z/` | [Ablation and graph contexts](cache-ablation.json) |
+| PyTorch 2.15.0+cu132 public wheel on MIG | `compile-public-wheel.lIB8JM` | [Default and graph-enabled compatibility check](public-wheel.json) |
 
 The main matrix runner's source file was updated in place while the cold run was active. Bash reported a syntax error in the final wrapper after the five child runs had written zero exit codes, results and complete traces. The run's copied scripts still match their original hashes. I recovered the post-run GPU snapshot separately and kept it under its actual collection timestamp. Use distinct source deployment directories for independent launches. [Raw artifact checksums](raw-artifacts.sha256)
 

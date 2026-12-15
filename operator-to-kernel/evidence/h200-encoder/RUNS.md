@@ -2,7 +2,7 @@
 
 The [audited campaign](../h200-encoder-audit/AUDIT.md) supersedes these initial results for inference. This record preserves the original runs and ordinal-based Compute selection.
 
-| Stage | Raw directory on node .184 under `~/space/torch-profiler/runs/` | Verified |
+| Stage | Original run ID | Verified |
 | --- | --- | --- |
 | First training process set | `encoder-20261214T103320Z` | Four plain timing arms, PyTorch trace, Systems report and SQLite export |
 | Independent repeat on the same GPU | `encoder-repeat-20261214T103530Z` | Same checks from fresh processes and the same sealed image |

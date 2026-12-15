@@ -1,4 +1,4 @@
-#!/mnt/podman_storage/ahpoddar/conda_envs/pt_nightly/bin/python
+#!/usr/bin/env python3
 """
 DeepGEMM FP8 vs bf16 GEMM profiling on NVIDIA H200.
 
@@ -9,7 +9,6 @@ Kernel sources:
   - bf16: cuBLAS via torch.matmul → nvjet_tst_256x128_64x4_1x2_h_bz_coopA_NNT
   - FP8:  DeepGEMM JIT → deep_gemm::sm90_fp8_gemm_1d2d_impl
           Source: https://github.com/deepseek-ai/DeepGEMM (main branch)
-          Cloned to: /mnt/podman_storage/ahpoddar/DeepGEMM-src/
           Built with: python setup.py build_ext --inplace (C++20, DG_FORCE_BUILD=1)
           Test helpers: DeepGEMM-src/tests/generators.py (generate_normal)
 
@@ -20,11 +19,14 @@ Outputs:
 Environment: pt_nightly (Python 3.11, PyTorch 2.14.0.dev)
 """
 import os
-os.environ["PATH"] = "/usr/local/cuda-12.8/bin:" + os.environ.get("PATH", "")
-os.environ["HF_HOME"] = "/mnt/podman_storage/ahpoddar/.cache/huggingface"
-
 import sys
-sys.path.insert(0, "/mnt/podman_storage/ahpoddar/DeepGEMM-src/tests")
+from pathlib import Path
+
+if "DEEPGEMM_ROOT" in os.environ:
+    root = Path(os.environ["DEEPGEMM_ROOT"]).expanduser().resolve()
+    if not (root / "tests/generators.py").is_file():
+        raise SystemExit("DEEPGEMM_ROOT must contain tests/generators.py")
+    sys.path[:0] = [str(root), str(root / "tests")]
 
 import argparse
 import torch

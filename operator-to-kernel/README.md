@@ -1,4 +1,8 @@
-# Operator-to-kernel experiments
+# Which PyTorch operation launched this CUDA kernel?
+
+**Start without a GPU.** Open the [walkthrough](walkthrough/) to identify 65 launches with one symbol and compare their CPU parents. Run the queries in Perfetto, inspect the [original screenshots](evidence/ui-captures/) or follow the [PyTorch and Kineto source map](evidence/source-trace/SOURCE-TRACE.md).
+
+Run the commands below from `operator-to-kernel/`. The top-level benchmark dependencies are separate.
 
 This directory contains the capture and validation scripts for the gradient-accumulation experiment. The [initial linear-layer probe](gradient_probe.py) is separate from the [Transformer training-step workload](training_step.py).
 
@@ -29,26 +33,29 @@ gzip -cd evidence/public-wheel/training.sample.json.gz > training.sample.json
 
 The sample leaves all capture events and flow links in place and retains only the trace format fields at the top level. The [copy query](evidence/public-wheel/gradient-copy.sql) reproduces the 4,194,304-byte copy in the `retained_hook` case. The [add query](evidence/ui-captures/perfetto-add.sql) follows the vectorized FP32 add in the `existing_grad` case. Run either from the Perfetto SQL tab or the [Trace Processor CLI](https://perfetto.dev/docs/getting-started/command-line-analysis). The exported file omits the original host name and absolute capture path. See the [runtime and numerical checks](evidence/public-wheel/runtime.json) and [verified trace summary](evidence/public-wheel/trace-summary.json).
 
-## Repeat on node .184
+## Capture on your own GPU
 
-Use one leased full H200 and the verified CUDA 13.3 image already in the node's Podman study stores. The scripts verify the image ID, PyTorch revision, and selected GPU. Run both commands from the active lease shell on .184 with the experiment scripts available on that host.
+Use Linux, Bash, GNU coreutils and a CUDA-enabled PyTorch environment with exactly one visible device. Choose a device you have access to. If needed, set `CUDA_VISIBLE_DEVICES` before running the scripts. Use a new directory for every run. Leave the same Python environment and device selected across captures.
+
+The encoder and decoder runners need `nsys` on PATH. The optional Compute pass requires `ncu` and GPU counter access. The PyTorch-only commands above work without Nsight. The article used Nsight Systems 2026.1.3 and Nsight Compute 2026.2.1. Other installations may produce different kernels or report formats. The analyzers check this specific workload and may reject a changed launch shape or storage path.
 
 ```bash
-gpu=${CUDA_VISIBLE_DEVICES%%,*}
-run="$HOME/space/torch-profiler/runs/encoder-$(date -u +%Y%m%dT%H%M%SZ)"
-bash run-184.sh "$gpu" "$run" 123
-bash capture-compute-184.sh "$gpu" "$run" "$run-compute"
+run=evidence/raw/encoder
+bash run.sh encoder "$run" 123
+bash capture-compute.sh "$run" "$run-compute" --memory-sections --call-stack
+bash run.sh decoder evidence/raw/decoder 123
+COMPILE_PROBE_MODES="eager default reduce-overhead" bash run-compile.sh evidence/raw/modes
 ```
 
-The runner writes uninstrumented samples, PyTorch JSON, both Nsight Systems reports, SQLite exports, manifests, script hashes, and logs. The second Systems pass enables autograd NVTX annotations without shape recording. The Compute pass uses the same annotated workload. It filters the GPU launch by the worker's `AccumulateGrad` NVTX scope and kernel name, then checks the sole report row against the Systems launch geometry. It also compares the runtime and numerical manifests byte-for-byte.
+Each run records the scripts and hashes, runtime details and logs. Inspect `summary.json` for a training or compiler run and `verified-report.json` for Compute. A failed compiler mode records its exit status and log in its own subdirectory. See the [preset matrix](evidence/compile-matrix/VALIDATION.md) for version-specific diagnostics.
 
-Use `--memory-sections --call-stack` after the Compute output-directory argument for the report with the full Memory Chart and native launch stack.
+The encoder runner collects plain timing, PyTorch JSON and two Systems reports with SQLite exports. One Systems pass enables autograd NVTX annotations. Compute selects the corresponding add using its worker NVTX range and kernel name, checks the launch dimensions and compares runtime and numerical manifests against the annotated run. Omit the two optional flags for a smaller counter collection.
 
-The plain timing covers gradient preparation, forward, backward, SGD, and final device synchronization. Restoring parameter values and installing or removing hooks happen outside the timed boundary. Four full warmup rounds precede timing. Each consecutive four-round block puts every condition in each position once, using a seeded random base order for that block. Pass a different third argument to repeat with another schedule on the same GPU.
+The plain timing covers gradient preparation, forward, backward, SGD, and final device synchronization. Restoring parameter values and installing or removing hooks happen outside the timed boundary. Four full warmup rounds precede timing. Each consecutive four-round block puts every condition in each position once, using a seeded random base order for that block. Pass a different seed to repeat with another schedule on the same GPU.
 
 ## Validate and render
 
-Copy the run directory to the workstation and run these commands from this directory. Matplotlib is required only for rendering figures.
+To repeat the checks and render figures, use the encoder directory above. Matplotlib is required only for rendering figures.
 
 ```bash
 python3 analyze_training.py "$run" > "$run/summary.json"
@@ -56,4 +63,4 @@ python3 plot_evidence.py "$run" "$run/summary.json" "$run/figures"
 python3 verify_compute.py "$run/autograd-nvtx.sqlite" --compute-csv "$run-compute/counters.csv"
 ```
 
-Raw captures and machine logs stay in the local ignored `evidence/raw/` directory and the persistent node run directory. Use compact exports and derived figures for review. The capture-specific thread and correlation values in those files are examples and vary between runs.
+The examples store captures and logs in the ignored `evidence/raw/` directory on your machine. Use compact exports and derived figures for review. Original full-device reports are not distributed. Historical checksum lists preserve the original filenames, including former runner names. The capture-specific thread and correlation values in those files are examples and vary between runs.
