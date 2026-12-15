@@ -1,0 +1,67 @@
+    CPU Call Stack:
+      #0
+         of libcudart.so.13
+
+      #1 in cudaLaunchKernel
+         of libcudart.so.13
+
+      #2 in void at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)
+         of libtorch_cuda.so
+
+      #3 in at::native::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)::{lambda()#1}::operator()() const [clone .isra.0]
+         of libtorch_cuda.so
+
+      #4 in at::native::add_kernel(at::TensorIteratorBase&, c10::Scalar const&)
+         of libtorch_cuda.so
+
+      #5 in at::(anonymous namespace)::wrapper_CUDA_add__Tensor(at::Tensor&, at::Tensor const&, c10::Scalar const&)
+         of libtorch_cuda.so
+
+      #6 in c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor& (c10::DispatchKeySet, at::Tensor&, at::Tensor const&, c10::Scalar const&), &torch::ADInplaceOrView::(anonymous namespace)::add__Tensor>, at::Tensor&, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor&, at::Tensor const&, c10::Scalar const&> >, at::Tensor& (c10::DispatchKeySet, at::Tensor&, at::Tensor const&, c10::Scalar const&)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor&, at::Tensor const&, c10::Scalar const&)
+         of libtorch_cpu.so
+
+      #7 in torch::autograd::VariableType::(anonymous namespace)::add__Tensor(c10::DispatchKeySet, at::Tensor&, at::Tensor const&, c10::Scalar const&)
+         of libtorch_cpu.so
+
+      #8 in at::_ops::add__Tensor::call(at::Tensor&, at::Tensor const&, c10::Scalar const&)
+         of libtorch_cpu.so
+
+      #9 in void torch::autograd::AccumulateGrad::accumulateGrad<std::function<void (at::Tensor&&)> >(at::Tensor const&, at::Tensor&, at::Tensor const&, unsigned long, std::function<void (at::Tensor&&)> const&)
+         of libtorch_cpu.so
+
+      #10 in torch::autograd::(anonymous namespace)::AccumulateGrad_apply_impl(std::vector<at::Tensor, std::allocator<at::Tensor> >&&, at::Tensor&, at::Tensor&, long, std::function<void (at::Tensor&&)> const&, std::mutex*)
+          of libtorch_cpu.so
+
+      #11 in torch::autograd::AccumulateGrad::apply(std::vector<at::Tensor, std::allocator<at::Tensor> >&&)
+          of libtorch_cpu.so
+
+      #12 in torch::autograd::Node::operator()(std::vector<at::Tensor, std::allocator<at::Tensor> >&&)
+          of libtorch_cpu.so
+
+      #13 in torch::autograd::Engine::evaluate_function(std::shared_ptr<torch::autograd::GraphTask>&, torch::autograd::Node*, torch::autograd::InputBuffer&, std::shared_ptr<torch::autograd::ReadyQueue> const&)
+          of libtorch_cpu.so
+
+      #14 in torch::autograd::Engine::thread_main(std::shared_ptr<torch::autograd::GraphTask> const&)
+          of libtorch_cpu.so
+
+      #15 in torch::autograd::Engine::thread_init(int, std::shared_ptr<torch::autograd::ReadyQueue> const&, bool)
+          of libtorch_cpu.so
+
+      #16 in torch::autograd::python::PythonEngine::thread_init(int, std::shared_ptr<torch::autograd::ReadyQueue> const&, bool)
+          of libtorch_python.so
+
+      #17
+          of libstdc++.so.6
+
+      #18 in start_thread
+          of libc.so.6
+
+      #19 in __GI___clone3
+          of libc.so.6
+
+
+    NVTX Push/Pop Stack for Thread 76:
+      <default domain>
+        <0,autograd::engine::evaluate_function: torch::autograd::AccumulateGrad, op_id = 737>
+        <1,torch::autograd::AccumulateGrad, op_id = 738>
+        <2,aten::add_, op_id = 739>

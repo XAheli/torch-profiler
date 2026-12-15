@@ -1,0 +1,61 @@
+{
+  "target_bytes": 4194304,
+  "pytorch": {
+    "fresh_grad": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "existing_grad": {
+      "add_count": 1,
+      "copy_count": 0,
+      "add_launch": {
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "block": [
+          128,
+          1,
+          1
+        ],
+        "correlation": 1983,
+        "external_id": 955,
+        "kernel": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>, false>(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+        "worker_tid": 2848475
+      }
+    },
+    "metadata_hook": {
+      "add_count": 0,
+      "copy_count": 0
+    },
+    "retained_hook": {
+      "add_count": 0,
+      "copy_count": 1,
+      "copy_trace": {
+        "correlation": 4629,
+        "external_id": 1654,
+        "caller_tid": 2848452,
+        "worker_tid": 2848475,
+        "ranges": {
+          "Python backward": [
+            0.0,
+            1231.156
+          ],
+          "aten::copy_": [
+            453.6552734375,
+            15.747
+          ],
+          "cudaMemcpyAsync": [
+            457.041015625,
+            10.651
+          ],
+          "Device copy": [
+            556.1201171875,
+            2.976
+          ]
+        }
+      }
+    }
+  }
+}

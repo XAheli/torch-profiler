@@ -1,0 +1,182 @@
+TorchTalk responses from the source-trace investigation.
+Index checkout HEAD during verification: 72bf3581090c5754d56797b80c32d4cf3d92ac58
+Measured-source revision: d08ee14d4afa1fddb979cc2b87a911b368e09a37
+See SOURCE-TRACE.md for pinned links and trace validation.
+
+[TorchTalk Status]
+PyTorch Source: /workspaces/pytorch-devcontainers/pytorch
+
+Bindings: 2,781 loaded
+  - CUDA kernels: 623
+  - Dispatch keys: 16
+    - CUDA: 1058
+    - Negative: 17
+    - Tracer: 15
+    - CompositeExplicitAutograd: 10
+    - ADInplaceOrView: 8
+
+Native Functions: 2,779 operators
+Derivatives: 693 formulas
+Registrations: 437 records, 566 candidate edges
+
+C++ Call Graph
+Status: Ready
+  - Functions: 1,626
+  - Call edges: 1,198
+
+Python Modules
+Status: Ready
+  - Modules: 1,548
+  - Classes: 4,003
+  - nn.Module subclasses: 148
+
+Test Infrastructure
+Status: Ready
+  - Test files: 1,594
+  - Test classes: 9,546
+  - Test functions: 45,694
+  - OpInfo definitions: 583
+
+Cross-language Indices
+  - alias_map: 1,386 entries
+  - py_to_cpp_edges: 960 entries
+  - decomp_alias_map: 149 entries
+  - backward_to_forward: 286 entries
+  - kernel_impl_to_op: 1,036 entries
+  - dispatch_to_op: 2,762 entries
+  - opinfo_alias_map: 157 entries
+  - test_attr_index: 1,797 entries
+  - bindings_by_file: 393 entries
+  - ops_by_file: 343 entries
+  - symbol_to_file: 604 entries
+
+Available Tools
+`trace`  Ready  Trace a PyTorch op: Python → C++ → file:line
+`search`  Ready  Search bindings (mode=bindings) or CUDA kernels (mode=kernels)
+`graph`  Ready  C++ call graph: callers, calls, or impact analysis
+`modules`  Ready  Python modules: trace a class or list by category
+`tests`  Ready  Find tests, list utils, or get test file details
+`affected`  Ready  Map changed C++ functions to impacted Python tests
+
+[Trace: `profile`]
+Dispatch Registrations (TORCH_LIBRARY_IMPL) — fuzzy match
+default  `LegacyEvent`  `torch/csrc/autograd/init.cpp:160`
+
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+No outbound calls found for 'prepareProfiler'.
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+No outbound calls found for 'disableProfiler'.
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+No outbound calls found for 'THPEngine_run_backward'.
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+No outbound calls found for 'AccumulateGrad::apply'.
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+[Trace: `_record_function_enter_new`]
+Dispatch Registrations (TORCH_LIBRARY_IMPL) — fuzzy match
+CompositeExplicitAutograd  `record_function_enter_new`  `torch/csrc/autograd/record_function_ops.cpp:173`
+
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+[Trace: `copy_`]
+Definition (native_functions.yaml)
+Signature: copy_(Tensor(a!) self, Tensor src, bool non_blocking=False) -> Tensor(a!)
+Variants: method
+
+**Dispatch Config:**
+- CompositeExplicitAutograd: `copy_`
+- MkldnnCPU: `copy_mkldnn_`
+- NestedTensorCPU: `copy_nested_`
+- NestedTensorCUDA: `copy_nested_`
+- NestedTensorHPU: `copy_nested_`
+- NestedTensorXPU: `copy_nested_`
+- SparseCPU: `copy_sparse_wrapper_`
+- SparseCUDA: `copy_sparse_wrapper_`
+- SparseCsrCPU: `copy_sparse_compressed_`
+- SparseCsrCUDA: `copy_sparse_compressed_`
+- SparseCsrMeta: `copy_sparse_compressed_`
+- SparseCsrXPU: `copy_sparse_compressed_`
+- SparseMPS: `copy_sparse_wrapper_`
+- SparseXPU: `copy_sparse_wrapper_`
+
+Dispatch Registrations (TORCH_LIBRARY_IMPL)
+default  `copy_same_type_transpose_`  `aten/src/ATen/native/Copy.cpp:92`
+default  `copy_kernel`  `aten/src/ATen/native/cpu/CopyKernel.cpp:297`
+default  `direct_copy_kernel_cuda`  `aten/src/ATen/native/cuda/Copy.cu:404`
+default  `AT_DISPATCH_QINT_TYPES`  `aten/src/ATen/native/cuda/Copy.cu:435`
+default  `gpu_kernel_nocast`  `aten/src/ATen/native/cuda/Copy.cu:443`
+
+C++ Implementations
+- `copy_` → `aten/src/ATen/native/Copy.cpp:478`
+- `copy_` → `aten/src/ATen/native/vulkan/ops/Copy.cpp:236`
+- `copy_` → `torch/csrc/autograd/VariableTypeManual.cpp:191`
+- `copy_` → `torch/csrc/autograd/VariableTypeManual.cpp:388`
+- `copy_` → `torch/csrc/autograd/TraceTypeManual.cpp:15`
+- `copy_` → `torch/csrc/lazy/ts_backend/tensor_aten_ops.cpp:41`
+- `copy_mkldnn_` → `aten/src/ATen/native/mkldnn/Copy.cpp:16`
+- `copy_mkldnn_` → `aten/src/ATen/native/mkldnn/Copy.cpp:30`
+- `copy_sparse_wrapper_` → `aten/src/ATen/native/sparse/SparseTensor.cpp:583`
+- `copy_sparse_compressed_` → `aten/src/ATen/native/sparse/SparseCsrTensor.cpp:761`
+- *... and 1 more*
+
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+[Trace: `add_`]
+Definition (native_functions.yaml)
+Signature: add_.Tensor(Tensor(a!) self, Tensor other, *, Scalar alpha=1) -> Tensor(a!)
+Variants: method
+Delegate: add.out
+Tags: pointwise
+
+**Dispatch Config:**
+- Meta: `add__Tensor_meta`
+- MkldnnCPU: `mkldnn_add_`
+- NestedTensorCPU: `NestedTensor_add__Tensor`
+- NestedTensorCUDA: `NestedTensor_add__Tensor`
+- NestedTensorHPU: `NestedTensor_add__Tensor`
+- NestedTensorXPU: `NestedTensor_add__Tensor`
+- SparseCPU: `add_sparse_`
+- SparseCUDA: `add_sparse_`
+- SparseCsrCPU: `add_sparse_csr_`
+- SparseCsrCUDA: `add_sparse_csr_`
+- SparseCsrMeta: `add_sparse_csr_`
+- SparseCsrXPU: `add_sparse_csr_`
+- SparseMPS: `add_sparse_`
+- SparseMeta: `add_sparse_`
+- SparseXPU: `add_sparse_`
+
+Dispatch Registrations (TORCH_LIBRARY_IMPL) — fuzzy match
+CUDA  `add_vec`  `torch/csrc/distributed/c10d/symm_mem/CUDASymmetricMemory-inl.cuh:491`
+
+C++ Implementations
+- `add_` → `aten/src/ATen/native/BinaryOps.cpp:1185`
+- `add_sparse_` → `aten/src/ATen/native/sparse/SparseTensorMath.cpp:403`
+- `add_sparse_csr_` → `aten/src/ATen/native/sparse/SparseCsrTensorMath.cpp:830`
+- `mkldnn_add_` → `aten/src/ATen/native/mkldnn/BinaryOps.cpp:32`
+- `mkldnn_add_` → `aten/src/ATen/native/mkldnn/BinaryOps.cpp:120`
+- `add__Tensor_meta` → `aten/src/ATen/native/BinaryOps.cpp:1746`
+- `NestedTensor_add__Tensor` → `aten/src/ATen/native/nested/NestedTensorBinaryOps.cpp:265`
+
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).
+
+[CUDA Kernels: 'vectorized_elementwise_kernel']
+Found 4 kernel(s)
+
+- `vectorized_elementwise_kernel` → `aten/src/ATen/native/cuda/CUDALoops.cuh:290`
+- `vectorized_elementwise_kernel` → `aten/src/ATen/native/cuda/CUDALoops.cuh:405`
+- `vectorized_elementwise_kernel_multi_vector` → `aten/src/ATen/native/cuda/CUDALoops.cuh:418`
+- `inner_broadcast_vectorized_elementwise_kernel` → `aten/src/ATen/native/cuda/CUDALoops.cuh:745`
+
+Coverage: 55 of 3,644 C++ TUs indexed; unindexed: 137 unsupported, 1,574 parse-failed (incl. 323 .cu).

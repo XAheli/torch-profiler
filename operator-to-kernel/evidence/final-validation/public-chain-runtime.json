@@ -1,0 +1,42 @@
+{
+  "torch": "2.15.0+cu132",
+  "torch_commit": "d0f2af8b66b20da4baa50644c0cd3f887a2eae2e",
+  "cuda": "13.2",
+  "gpu": "NVIDIA H200 MIG 3g.71gb",
+  "sm_count": 60,
+  "conditions": {
+    "fresh_grad": {
+      "loss": 1.9918458461761475,
+      "gradient_tensors_checked": 12,
+      "updated_parameters_checked": 12,
+      "incoming_hook_pointer_matches_grad": null,
+      "gradient_bytes": 4194304
+    },
+    "existing_grad": {
+      "loss": 1.9918458461761475,
+      "gradient_tensors_checked": 12,
+      "updated_parameters_checked": 12,
+      "incoming_hook_pointer_matches_grad": null,
+      "gradient_bytes": 4194304
+    },
+    "metadata_hook": {
+      "loss": 1.9918458461761475,
+      "gradient_tensors_checked": 12,
+      "updated_parameters_checked": 12,
+      "incoming_hook_pointer_matches_grad": true,
+      "gradient_bytes": 4194304
+    },
+    "retained_hook": {
+      "loss": 1.9918458461761475,
+      "gradient_tensors_checked": 12,
+      "updated_parameters_checked": 12,
+      "incoming_hook_pointer_matches_grad": false,
+      "gradient_bytes": 4194304
+    }
+  },
+  "accumulation_control": {
+    "microbatches": 2,
+    "same_buffer": true,
+    "reset_discards_first_gradient": true
+  }
+}

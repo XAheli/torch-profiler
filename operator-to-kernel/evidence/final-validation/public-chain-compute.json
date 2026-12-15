@@ -1,0 +1,28 @@
+{
+  "selection": {
+    "systems_correlation": 4195,
+    "worker_tid": 329296605052533,
+    "caller_tid": 329296605052503,
+    "condition": "existing_grad",
+    "worker_parent": "torch::autograd::AccumulateGrad, op_id = 738",
+    "worker_operator": "aten::add_, op_id = 739",
+    "kernel": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::CUDAFunctor_add<float>, std::array<char *, (unsigned long)3>, (bool)0>(int, T2, T3)",
+    "gridX": 1024,
+    "gridY": 1,
+    "gridZ": 1,
+    "blockX": 128,
+    "blockY": 1,
+    "blockZ": 1
+  },
+  "compute_kernel": "void vectorized_elementwise_kernel<4, CUDAFunctor_add<float>, array<char *, 3>, 0>(int, T2, T3)",
+  "metrics": {
+    "dram__bytes_read.sum": {
+      "value": 8.394752,
+      "unit": "Mbyte"
+    },
+    "dram__bytes_write.sum": {
+      "value": 0.0,
+      "unit": "byte"
+    }
+  }
+}

@@ -4,6 +4,20 @@ gpu=${1:?Pass the leased GPU used by the Systems capture}
 source_run=${2:?Pass the directory of the autograd-NVTX Systems capture}
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 out=${3:?Pass a new absolute output directory}
+shift 3
+capture_options=()
+for option in "$@"; do
+    case "$option" in
+        --memory-sections)
+            capture_options+=(--section LaunchStats --section MemoryWorkloadAnalysis
+                --section MemoryWorkloadAnalysis_Chart --section MemoryWorkloadAnalysis_Tables)
+            ;;
+        --call-stack)
+            capture_options+=(--call-stack --call-stack-type native)
+            ;;
+        *) printf 'Unknown option: %s\n' "$option" >&2; exit 1 ;;
+    esac
+done
 image=$(cat "$source_run/image-id.txt")
 store=$HOME/space/inductor-matched/privileged-profile-store
 [[ "$gpu" == GPU-* && ",${CUDA_VISIBLE_DEVICES:?Load the GPU lease first}," == *",$gpu,"* ]]
@@ -34,7 +48,7 @@ base=(run --rm --pull=never --network=none --userns=host --user 0:0
     --profile-from-start off --clock-control none --cache-control all \
     --nvtx --nvtx-include 'regex:torch::autograd::AccumulateGrad.*/' \
     --kernel-name-base demangled --kernel-name 'regex:.*vectorized_elementwise_kernel<.*CUDAFunctor_add<float>.*' \
-    --metrics dram__bytes_read.sum,dram__bytes_write.sum \
+    --metrics dram__bytes_read.sum,dram__bytes_write.sum "${capture_options[@]}" \
     --export accumulation_add "$py" -I training_step.py autograd_nvtx --order-seed "$seed" > "$out/ncu.log" 2>&1
 "${engine[@]}" "${base[@]}" --entrypoint "$ncu" "$image" \
     --import accumulation_add.ncu-rep --page raw --csv > "$out/counters.csv" 2> "$out/ncu-import.log"

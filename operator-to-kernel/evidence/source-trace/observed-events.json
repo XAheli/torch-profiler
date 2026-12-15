@@ -1,0 +1,348 @@
+{
+  "eager_kineto": {
+    "caller": {
+      "ph": "X",
+      "cat": "user_annotation",
+      "name": "retained_hook",
+      "pid": 1,
+      "tid": 1,
+      "ts": 6387908412480.406,
+      "dur": 1241.786,
+      "args": {
+        "External id": 2142,
+        "Record function id": 0,
+        "Ev Idx": 2001
+      }
+    },
+    "accumulator": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "torch::autograd::AccumulateGrad",
+      "pid": 1,
+      "tid": 45,
+      "ts": 6387908412936.854,
+      "dur": 28.232,
+      "args": {
+        "External id": 1651,
+        "Record function id": 0,
+        "Ev Idx": 1138
+      }
+    },
+    "operator": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::copy_",
+      "pid": 1,
+      "tid": 45,
+      "ts": 6387908412948.662,
+      "dur": 15.809,
+      "args": {
+        "External id": 1654,
+        "Record function id": 0,
+        "Ev Idx": 1141
+      }
+    },
+    "runtime": {
+      "ph": "X",
+      "cat": "cuda_runtime",
+      "name": "cudaMemcpyAsync",
+      "pid": 1,
+      "tid": 45,
+      "ts": 6387908412951.542,
+      "dur": 11.536,
+      "args": {
+        "External id": 1654,
+        "cbid": 41,
+        "correlation": 4756
+      }
+    },
+    "device": {
+      "ph": "X",
+      "cat": "gpu_memcpy",
+      "name": "Memcpy DtoD (Device -> Device)",
+      "pid": 0,
+      "tid": 7,
+      "ts": 6387908412963.492,
+      "dur": 2.273,
+      "args": {
+        "External id": 1654,
+        "device": 0,
+        "context": 1,
+        "stream": 7,
+        "correlation": 4756,
+        "bytes": 4194304,
+        "memory bandwidth (GB/s)": 1845.2723273207216,
+        "graph id": 0,
+        "graph node id": 0,
+        "channel": 0,
+        "channel_type": 1
+      }
+    },
+    "flow_start": {
+      "ph": "s",
+      "id": 4756,
+      "pid": 1,
+      "tid": 45,
+      "ts": 6387908412951.542,
+      "cat": "ac2g",
+      "name": "ac2g"
+    },
+    "flow_end": {
+      "ph": "f",
+      "id": 4756,
+      "pid": 0,
+      "tid": 7,
+      "ts": 6387908412963.492,
+      "cat": "ac2g",
+      "name": "ac2g",
+      "bp": "e"
+    }
+  },
+  "eager_systems": {
+    "caller_tid": 281476067229761,
+    "worker_tid": 281476067229772,
+    "correlation": 6968,
+    "api": "cudaMemcpyAsync_v3020",
+    "api_start_ns": 16689814,
+    "api_end_ns": 16699197,
+    "device_start_ns": 16700754,
+    "device_end_ns": 16703026,
+    "device": 0,
+    "stream": 7,
+    "bytes": 4194304,
+    "copy_kind": "CUDA_MEMCPY_KIND_DTOD"
+  },
+  "reduce_overhead_kineto": {
+    "caller": {
+      "ph": "X",
+      "cat": "user_annotation",
+      "name": "temporarily_unregister_cached_grad",
+      "pid": 1,
+      "tid": 1,
+      "ts": 6389623906417.57,
+      "dur": 970.254,
+      "args": {
+        "External id": 108,
+        "Record function id": 0,
+        "Ev Idx": 291
+      }
+    },
+    "accumulator": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "torch::autograd::AccumulateGrad",
+      "pid": 1,
+      "tid": 47,
+      "ts": 6389623907257.494,
+      "dur": 35.067,
+      "args": {
+        "External id": 657,
+        "Record function id": 0,
+        "Ev Idx": 144
+      }
+    },
+    "operator": {
+      "ph": "X",
+      "cat": "cpu_op",
+      "name": "aten::copy_",
+      "pid": 1,
+      "tid": 47,
+      "ts": 6389623907269.49,
+      "dur": 22.5,
+      "args": {
+        "External id": 660,
+        "Record function id": 0,
+        "Ev Idx": 147
+      }
+    },
+    "runtime": {
+      "ph": "X",
+      "cat": "cuda_runtime",
+      "name": "cudaMemcpyAsync",
+      "pid": 1,
+      "tid": 47,
+      "ts": 6389623907274.873,
+      "dur": 15.15,
+      "args": {
+        "External id": 660,
+        "cbid": 41,
+        "correlation": 891
+      }
+    },
+    "device": {
+      "ph": "X",
+      "cat": "gpu_memcpy",
+      "name": "Memcpy DtoD (Device -> Device)",
+      "pid": 0,
+      "tid": 7,
+      "ts": 6389623907460.603,
+      "dur": 2.336,
+      "args": {
+        "External id": 660,
+        "device": 0,
+        "context": 1,
+        "stream": 7,
+        "correlation": 891,
+        "bytes": 4194304,
+        "memory bandwidth (GB/s)": 1795.5068493150684,
+        "graph id": 0,
+        "graph node id": 0,
+        "channel": 0,
+        "channel_type": 1
+      }
+    },
+    "flow_start": {
+      "ph": "s",
+      "id": 891,
+      "pid": 1,
+      "tid": 47,
+      "ts": 6389623907274.873,
+      "cat": "ac2g",
+      "name": "ac2g"
+    },
+    "flow_end": {
+      "ph": "f",
+      "id": 891,
+      "pid": 0,
+      "tid": 7,
+      "ts": 6389623907460.603,
+      "cat": "ac2g",
+      "name": "ac2g",
+      "bp": "e"
+    }
+  },
+  "reduce_overhead_graphs": {
+    "retain_until_accumulate": [
+      {
+        "runtime": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaGraphLaunch",
+          "pid": 1,
+          "tid": 1,
+          "ts": 6389623901706.606,
+          "dur": 50.51,
+          "args": {
+            "External id": 20,
+            "cbid": 311,
+            "correlation": 110
+          }
+        },
+        "graph_id": 5,
+        "device_event_counts": {
+          "kernel": 13,
+          "gpu_memset": 3
+        }
+      },
+      {
+        "runtime": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaGraphLaunch",
+          "pid": 1,
+          "tid": 47,
+          "ts": 6389623903922.627,
+          "dur": 80.799,
+          "args": {
+            "External id": 523,
+            "cbid": 311,
+            "correlation": 196
+          }
+        },
+        "graph_id": 8,
+        "device_event_counts": {
+          "kernel": 32,
+          "gpu_memset": 1
+        }
+      }
+    ],
+    "release_before_accumulate": [
+      {
+        "runtime": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaGraphLaunch",
+          "pid": 1,
+          "tid": 1,
+          "ts": 6389623905102.694,
+          "dur": 40.942,
+          "args": {
+            "External id": 67,
+            "cbid": 311,
+            "correlation": 446
+          }
+        },
+        "graph_id": 5,
+        "device_event_counts": {
+          "kernel": 13,
+          "gpu_memset": 3
+        }
+      },
+      {
+        "runtime": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaGraphLaunch",
+          "pid": 1,
+          "tid": 47,
+          "ts": 6389623905637.004,
+          "dur": 59.612,
+          "args": {
+            "External id": 584,
+            "cbid": 311,
+            "correlation": 532
+          }
+        },
+        "graph_id": 8,
+        "device_event_counts": {
+          "kernel": 32,
+          "gpu_memset": 1
+        }
+      }
+    ],
+    "temporarily_unregister_cached_grad": [
+      {
+        "runtime": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaGraphLaunch",
+          "pid": 1,
+          "tid": 1,
+          "ts": 6389623906622.704,
+          "dur": 41.099,
+          "args": {
+            "External id": 114,
+            "cbid": 311,
+            "correlation": 782
+          }
+        },
+        "graph_id": 5,
+        "device_event_counts": {
+          "kernel": 13,
+          "gpu_memset": 3
+        }
+      },
+      {
+        "runtime": {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaGraphLaunch",
+          "pid": 1,
+          "tid": 47,
+          "ts": 6389623907141.88,
+          "dur": 43.354,
+          "args": {
+            "External id": 645,
+            "cbid": 311,
+            "correlation": 868
+          }
+        },
+        "graph_id": 8,
+        "device_event_counts": {
+          "kernel": 32,
+          "gpu_memset": 1
+        }
+      }
+    ]
+  }
+}

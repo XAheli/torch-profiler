@@ -25,7 +25,10 @@ LABELS = {
 def save(fig, output, name):
     for extension in ("svg", "png"):
         metadata = {"Date": None} if extension == "svg" else None
-        fig.savefig(output / f"{name}.{extension}", dpi=180, bbox_inches="tight", metadata=metadata)
+        path = output / f"{name}.{extension}"
+        fig.savefig(path, dpi=180, bbox_inches="tight", metadata=metadata)
+        if extension == "svg":
+            path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
     plt.close(fig)
 
 

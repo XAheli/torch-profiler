@@ -1,0 +1,24 @@
+{
+  "systems_run": "encoder-20261214T103320Z",
+  "compute_run": "encoder-ncu-20261214T103515Z",
+  "launch_skip": 17,
+  "kernel_name": "void vectorized_elementwise_kernel<4, CUDAFunctor_add<float>, array<char *, 3>, 0>(int, T2, T3)",
+  "metrics": {
+    "launch__grid_dim_x": {
+      "value": "1024",
+      "unit": ""
+    },
+    "launch__block_dim_x": {
+      "value": "128",
+      "unit": "block"
+    },
+    "dram__bytes_read.sum": {
+      "value": "8.394752",
+      "unit": "Mbyte"
+    },
+    "dram__bytes_write.sum": {
+      "value": "0",
+      "unit": "byte"
+    }
+  }
+}
